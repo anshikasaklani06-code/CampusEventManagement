@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card shadow-lg text-center p-5">
+
+        <h2 class="text-success mb-3">
+            ✅ {{ message }}
+        </h2>
+
+        <hr>
+
+        <h3>{{ event.title }}</h3>
+
+        <p class="mt-3">
+            <strong>Student:</strong> {{ user.get_full_name|default:user.username }}
+        </p>
+
+        <p>
+            <strong>Event:</strong> {{ event.title }}
+        </p>
+
+        {% if registration.qr_code %}
+
+            <div class="mt-4">
+
+                <h4 class="mb-3">🎫 Your Event QR Code</h4>
+
+                <img
+                    src="{{ registration.qr_code.url }}"
+                    alt="QR Code"
+                    class="img-fluid border rounded shadow"
+                    style="width:250px;"
+                >
+
+                <br><br>
+
+                <a
+                    href="{{ registration.qr_code.url }}"
+                    download
+                    class="btn btn-success"
+                >
+                    ⬇ Download QR Code
+                </a>
+
+            </div>
+
+        {% endif %}
+
+        <div class="mt-5">
+
+            <a href="{% url 'events' %}" class="btn btn-primary">
+                ← Back to Events
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="bg-primary text-white py-5 mb-5">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold">🎉 Campus Events</h1>
+        <p class="lead">
+            Discover exciting workshops, hackathons, cultural festivals, sports events and much more!
+        </p>
+
+        {% if user.is_staff %}
+        <a href="{% url 'create_event' %}" class="btn btn-light btn-lg mt-3">
+            <i class="bi bi-plus-circle"></i> Create New Event
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="container">
+
+    <div class="row">
+
+        {% for event in events %}
+
+        <div class="col-lg-4 col-md-6 mb-4">
+
+            <div class="card shadow-lg border-0 rounded-4 h-100 event-card">
+
+                {% if event.poster %}
+
+                    <img src="{{ event.poster.url }}"
+                         class="card-img-top"
+                         style="height:230px; object-fit:cover;">
+
+                {% else %}
+
+                    <img src="https://via.placeholder.com/600x300/0d6efd/ffffff?text=Campus+Event"
+                         class="card-img-top"
+                         style="height:230px; object-fit:cover;">
+
+                {% endif %}
+
+                <div class="card-body">
+
+                    <span class="badge bg-success mb-3">
+                        Upcoming Event
+                    </span>
+
+                    <h4 class="fw-bold">
+                        {{ event.title }}
+                    </h4>
+
+                    <p class="text-muted">
+                        {{ event.description|truncatewords:20 }}
+                    </p>
+
+                    <hr>
+
+                    <p>
+                        📅 <strong>Date:</strong> {{ event.date }}
+                    </p>
+
+                    <p>
+                        ⏰ <strong>Time:</strong> {{ event.time }}
+                    </p>
+
+                    <p>
+                        📍 <strong>Venue:</strong> {{ event.venue }}
+                    </p>
+
+                    <p>
+                        👥 <strong>Capacity:</strong> {{ event.capacity }} Students
+                    </p>
+
+                </div>
+
+                <div class="card-footer bg-white border-0 pb-3">
+
+                    <a href="{% url 'event_detail' event.id %}"
+                       class="btn btn-primary w-100">
+
+                        View Details →
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="text-center py-5">
+
+                <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png"
+                     width="150"
+                     class="mb-3">
+
+                <h2>No Events Available</h2>
+
+                <p class="text-muted">
+                    There are no upcoming events yet.
+                </p>
+
+                {% if user.is_staff %}
+                <a href="{% url 'create_event' %}"
+                   class="btn btn-success">
+
+                    Create First Event
+
+                </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

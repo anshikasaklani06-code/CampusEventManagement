@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- Welcome -->
+    <div class="row mb-4">
+
+        <div class="col-md-12">
+
+            <div class="card shadow border-0 bg-primary text-white">
+
+                <div class="card-body">
+
+                    <h2>
+                        👋 Welcome,
+                        {{ user.first_name|default:user.username }}
+                    </h2>
+
+                    <p class="mb-0">
+                        Student Dashboard
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-5">
+
+        <div class="col-md-6">
+
+            <div class="card text-center shadow">
+
+                <div class="card-body">
+
+                    <h1 class="display-4 text-primary">
+
+                        {{ registrations|length }}
+
+                    </h1>
+
+                    <h5>
+
+                        📅 Registered Events
+
+                    </h5>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card text-center shadow">
+
+                <div class="card-body">
+
+                    <h1 class="display-4 text-success">
+
+                        {{ attendances|length }}
+
+                    </h1>
+
+                    <h5>
+
+                        ✅ Events Attended
+
+                    </h5>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Registered Events -->
+
+    <div class="card shadow">
+
+        <div class="card-header bg-dark text-white">
+
+            <h4 class="mb-0">
+
+                🎟 My Registered Events
+
+            </h4>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if registrations %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>Poster</th>
+
+                            <th>Event</th>
+
+                            <th>Venue</th>
+
+                            <th>Date</th>
+
+                            <th>Time</th>
+
+                            <th>QR Code</th>
+
+                            <th>Status</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for reg in registrations %}
+
+                        <tr>
+
+                            <td>
+
+                                {% if reg.event.poster %}
+
+                                <img src="{{ reg.event.poster.url }}"
+                                     width="90"
+                                     class="rounded">
+
+                                {% else %}
+
+                                No Image
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <strong>
+
+                                    {{ reg.event.title }}
+
+                                </strong>
+
+                            </td>
+
+                            <td>
+
+                                {{ reg.event.venue }}
+
+                            </td>
+
+                            <td>
+
+                                {{ reg.event.date }}
+
+                            </td>
+
+                            <td>
+
+                                {{ reg.event.time }}
+
+                            </td>
+
+                            <td>
+
+                                {% if reg.qr_code %}
+
+                                <a href="{{ reg.qr_code.url }}"
+                                   target="_blank"
+                                   class="btn btn-primary btn-sm">
+
+                                    View QR
+
+                                </a>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if reg.checked_in %}
+
+                                <span class="badge bg-success">
+
+                                    Attended
+
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    Pending
+
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-info text-center">
+
+                <h5>
+
+                    You have not registered for any events.
+
+                </h5>
+
+                <a href="{% url 'events' %}"
+                   class="btn btn-primary mt-3">
+
+                    Browse Events
+
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

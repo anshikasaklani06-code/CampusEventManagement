@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card shadow-lg">
+
+        <div class="card-header bg-primary text-white">
+            <h2>📷 QR Attendance Scanner</h2>
+        </div>
+
+        <div class="card-body">
+
+            <!-- Event Selection -->
+            <div class="mb-3">
+                <label class="form-label">Select Event</label>
+
+                <select id="event" class="form-select">
+                    {% for event in events %}
+                    <option value="{{ event.id }}">
+                        {{ event.title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <hr>
+
+            <!-- Camera -->
+            <div id="reader" style="width:500px; margin:auto;"></div>
+
+            <!-- Result -->
+            <div class="text-center mt-4">
+                <h4 id="result" class="text-success"></h4>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<script>
+
+// ----------------------
+// CSRF Token
+// ----------------------
+function getCookie(name) {
+
+    let cookieValue = null;
+
+    if (document.cookie && document.cookie !== "") {
+
+        const cookies = document.cookie.split(";");
+
+        for (let cookie of cookies) {
+
+            cookie = cookie.trim();
+
+            if (cookie.startsWith(name + "=")) {
+
+                cookieValue = decodeURIComponent(
+                    cookie.substring(name.length + 1)
+                );
+
+                break;
+            }
+        }
+    }
+
+    return cookieValue;
+}
+
+const csrftoken = getCookie("csrftoken");
+
+let scannerStopped = false;
+
+
+// ----------------------
+// QR Scan Success
+// ----------------------
+function onScanSuccess(decodedText) {
+
+    console.log(decodedText);
+
+    try {
+
+        const qrData = JSON.parse(decodedText);
+
+        const username = qrData.username;
+
+        fetch("{% url 'mark_attendance' %}", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrftoken
+            },
+
+            body: JSON.stringify({
+
+                username: username,
+                event_id: document.getElementById("event").value
+
+            })
+
+        })
+
+        .then(response => response.json())
+
+        .then(data => {
+
+            document.getElementById("result").innerHTML =
+                "<strong>" + data.message + "</strong>";
+
+        })
+
+        .catch(error => {
+
+            console.log(error);
+
+        });
+
+    }
+
+    catch(error){
+
+        document.getElementById("result").innerHTML =
+            "<span class='text-danger'>Invalid QR Code Format</span>";
+
+    }
+
+}
+
+
+// ----------------------
+// Ignore scan errors
+// ----------------------
+function onScanFailure(error){
+
+}
+
+
+// ----------------------
+// Start Camera
+// ----------------------
+window.onload = async function(){
+
+    try{
+
+        const cameras = await Html5Qrcode.getCameras();
+
+        console.log(cameras);
+
+        if(cameras.length === 0){
+
+            alert("No camera found.");
+
+            return;
+
+        }
+
+        const html5QrCode = new Html5Qrcode("reader");
+
+        await html5QrCode.start(
+
+            cameras[0].id,
+
+            {
+
+                fps:10,
+
+                qrbox:{
+                    width:250,
+                    height:250
+                }
+
+            },
+
+            onScanSuccess,
+
+            onScanFailure
+
+        );
+
+    }
+
+    catch(err){
+
+        console.log(err);
+
+        alert("Camera Error: " + err);
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

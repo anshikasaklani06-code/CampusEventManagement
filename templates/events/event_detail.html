@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card shadow-lg">
+
+        {% if event.poster %}
+        <img
+            src="{{ event.poster.url }}"
+            class="card-img-top"
+            style="height:400px; object-fit:cover;"
+        >
+        {% endif %}
+
+        <div class="card-body">
+
+            <h2>{{ event.title }}</h2>
+
+            <hr>
+
+            <p>{{ event.description }}</p>
+
+            <div class="row mt-4">
+
+                <div class="col-md-6">
+
+                    <p>
+                        <strong>📍 Venue:</strong>
+                        {{ event.venue }}
+                    </p>
+
+                    <p>
+                        <strong>📅 Date:</strong>
+                        {{ event.date }}
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <p>
+                        <strong>⏰ Time:</strong>
+                        {{ event.time }}
+                    </p>
+
+                    <p>
+                        <strong>👥 Capacity:</strong>
+                        {{ event.capacity }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+
+                <!-- Back Button -->
+                <a href="{% url 'events' %}" class="btn btn-secondary">
+                    ← Back
+                </a>
+
+                {% if user.is_authenticated %}
+
+                    <!-- Register Button -->
+                    <a
+                        href="{% url 'register_event' event.id %}"
+                        class="btn btn-success"
+                    >
+                        🎟 Register for Event
+                    </a>
+
+                    <!-- Download Certificate Button -->
+                    <a
+                        href="{% url 'download_certificate' event.id %}"
+                        class="btn btn-warning"
+                    >
+                        🎓 Download Certificate
+                    </a>
+
+                {% else %}
+
+                    <!-- Login Button -->
+                    <a
+                        href="{% url 'login' %}"
+                        class="btn btn-primary"
+                    >
+                        Login to Register
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

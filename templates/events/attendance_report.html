@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white">
+
+            <h3>
+                📋 Attendance Report
+            </h3>
+            <a href="{% url 'export_attendance_excel' %}"
+                class="btn btn-success">
+
+            📥 Export Excel
+
+
+            </a>
+
+            <a href="{% url 'export_attendance_pdf' %}"
+           class="btn btn-danger">
+
+            📄 Export PDF
+
+            </a>
+            
+        </div>
+
+        <div class="card-body">
+
+            <!-- Search & Filter -->
+            <form method="GET" class="row mb-4">
+
+                <div class="col-md-5">
+
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search Student or Event"
+                        value="{{ search }}"
+                    >
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <select
+                        name="event"
+                        class="form-select"
+                    >
+
+                        <option value="">
+                            All Events
+                        </option>
+
+                        {% for event in events %}
+
+                        <option
+                            value="{{ event.id }}"
+                            {% if selected_event == event.id|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ event.title }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
+
+                        🔍 Search
+
+                    </button>
+
+                </div>
+
+            </form>
+
+            <!-- Attendance Table -->
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>Student</th>
+
+                            <th>Event</th>
+
+                            <th>Status</th>
+
+                            <th>Scanned Time</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for attendance in attendance_list %}
+
+                        <tr>
+
+                            <td>
+
+                                {{ attendance.student.get_full_name|default:attendance.student.username }}
+
+                            </td>
+
+                            <td>
+
+                                {{ attendance.event.title }}
+
+                            </td>
+
+                            <td>
+
+                                {% if attendance.attended %}
+
+                                <span class="badge bg-success">
+
+                                    Present
+
+                                </span>
+
+                                {% else %}
+
+                                <span class="badge bg-danger">
+
+                                    Absent
+
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {{ attendance.scanned_at }}
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="4" class="text-center">
+
+                                No attendance records found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

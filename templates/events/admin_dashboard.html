@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <h2 class="mb-4">
+        🛠️ Admin Dashboard
+    </h2>
+
+    <div class="row g-4">
+
+        <div class="col-md-3">
+            <div class="card shadow text-center border-0 bg-primary text-white">
+                <div class="card-body">
+                    <h1>{{ total_students }}</h1>
+                    <h5>👨‍🎓 Students</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow text-center border-0 bg-success text-white">
+                <div class="card-body">
+                    <h1>{{ total_events }}</h1>
+                    <h5>📅 Events</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow text-center border-0 bg-warning text-dark">
+                <div class="card-body">
+                    <h1>{{ total_registrations }}</h1>
+                    <h5>🎟 Registrations</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow text-center border-0 bg-danger text-white">
+                <div class="card-body">
+                    <h1>{{ total_attendance }}</h1>
+                    <h5>✅ Attendance</h5>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row mt-5">
+
+        <!-- Recent Events -->
+        <div class="col-md-6">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        📅 Recent Events
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    {% if recent_events %}
+
+                        <ul class="list-group">
+
+                            {% for event in recent_events %}
+
+                            <li class="list-group-item">
+
+                                <strong>{{ event.title }}</strong><br>
+
+                                📍 {{ event.venue }}<br>
+
+                                📅 {{ event.date }}
+
+                            </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    {% else %}
+
+                        <p>No events found.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Recent Registrations -->
+        <div class="col-md-6">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        👥 Recent Registrations
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    {% if recent_registrations %}
+
+                        <ul class="list-group">
+
+                            {% for reg in recent_registrations %}
+
+                            <li class="list-group-item">
+
+                                <strong>{{ reg.student.username }}</strong>
+
+                                registered for
+
+                                <strong>{{ reg.event.title }}</strong>
+
+                            </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    {% else %}
+
+                        <p>No registrations found.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<hr class="my-5">
+
+<div class="row">
+
+    <div class="col-md-6">
+
+        <div class="card shadow">
+
+            <div class="card-header bg-primary text-white">
+                Attendance Overview
+            </div>
+
+            <div class="card-body">
+
+                <canvas id="attendanceChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <div class="card shadow">
+
+            <div class="card-header bg-success text-white">
+                System Statistics
+            </div>
+
+            <div class="card-body">
+
+                <canvas id="statsChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const attendanceCtx = document.getElementById('attendanceChart');
+
+new Chart(attendanceCtx, {
+
+    type: 'pie',
+
+    data: {
+
+        labels: ['Attended', 'Pending'],
+
+        datasets: [{
+
+            data: [
+                {{ total_attendance }},
+                {{ pending_attendance }}
+            ]
+
+        }]
+
+    }
+
+});
+
+const statsCtx = document.getElementById('statsChart');
+
+new Chart(statsCtx, {
+
+    type: 'bar',
+
+    data: {
+
+        labels: [
+            'Students',
+            'Events',
+            'Registrations'
+        ],
+
+        datasets: [{
+
+            label: 'Campus Statistics',
+
+            data: [
+                {{ total_students }},
+                {{ total_events }},
+                {{ total_registrations }}
+            ]
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+
+                display: false
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+{% endblock %}
