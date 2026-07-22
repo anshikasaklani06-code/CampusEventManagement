@@ -598,10 +598,11 @@ def export_attendance_pdf(request):
 def download_certificate(request, event_id):
 
     import os
-
     from django.conf import settings
+    from django.http import HttpResponse
     from reportlab.pdfgen import canvas
-    from reportlab.lib.colors import navy
+    from reportlab.lib.pagesizes import landscape, A4
+    from reportlab.lib.colors import HexColor
     from reportlab.lib.utils import ImageReader
 
     event = get_object_or_404(Event, id=event_id)
@@ -618,35 +619,35 @@ def download_certificate(request, event_id):
         )
 
     response = HttpResponse(content_type="application/pdf")
-
     response["Content-Disposition"] = (
         f'attachment; filename="certificate_{event.id}.pdf"'
     )
 
-    p = canvas.Canvas(response)
+    p = canvas.Canvas(response, pagesize=landscape(A4))
 
-    width = 842
-    height = 595
+    width, height = landscape(A4)
 
-    p.setPageSize((width, height))
+    # =====================================================
+    # BORDER
+    # =====================================================
 
-    # ================================
-    # Blue Border
-    # ================================
+    border_color = HexColor("#0B3D91")
 
-    p.setStrokeColor(navy)
-    p.setLineWidth(4)
+    p.setStrokeColor(border_color)
+    p.setLineWidth(5)
+
+    margin = 30
 
     p.rect(
-        30,
-        30,
-        width - 60,
-        height - 60
+        margin,
+        margin,
+        width - (2 * margin),
+        height - (2 * margin)
     )
 
-    # ================================
-    # Image Paths
-    # ================================
+    # =====================================================
+    # IMAGE PATHS
+    # =====================================================
 
     logo = os.path.join(
         settings.BASE_DIR,
@@ -676,230 +677,204 @@ def download_certificate(request, event_id):
         "coordinator_sign.png"
     )
 
-    # ================================
-    # Logo
-    # ================================
+    # =====================================================
+    # LOGO
+    # =====================================================
 
     if os.path.exists(logo):
-
         p.drawImage(
             ImageReader(logo),
             width / 2 - 35,
-            height - 100,
+            height - 95,
             width=70,
             height=70,
+            preserveAspectRatio=True,
             mask="auto"
         )
 
-    # ================================
-    # Heading
-    # ================================
+    # =====================================================
+    # TITLE
+    # =====================================================
 
-    p.setFillColor(navy)
-
-    p.setFont(
-        "Helvetica-Bold",
-        28
-    )
+    p.setFillColor(border_color)
+    p.setFont("Helvetica-Bold", 28)
 
     p.drawCentredString(
         width / 2,
-        height - 130,
+        height - 125,
         "CERTIFICATE OF PARTICIPATION"
     )
 
-    # ================================
-    # Presented To
-    # ================================
+    # =====================================================
+    # PRESENTED TO
+    # =====================================================
 
     p.setFillColorRGB(0, 0, 0)
 
-    p.setFont(
-        "Helvetica",
-        18
-    )
+    p.setFont("Helvetica", 18)
 
     p.drawCentredString(
         width / 2,
-        height - 170,
+        height - 160,
         "This Certificate is Proudly Presented To"
     )
 
-    # ================================
-    # Student Name
-    # ================================
+    # =====================================================
+    # STUDENT NAME
+    # =====================================================
 
-    p.setFont(
-        "Helvetica-Bold",
-        24
-    )
+    student_name = request.user.get_full_name() or request.user.username
 
-    p.drawCentredString(
-        width / 2,
-        height - 210,
-        request.user.get_full_name() or request.user.username
-    )
-
-    # ================================
-    # Participating Text
-    # ================================
-
-    p.setFont(
-        "Helvetica",
-        18
-    )
+    p.setFont("Helvetica-Bold", 24)
 
     p.drawCentredString(
         width / 2,
-        height - 245,
+        height - 200,
+        student_name
+    )
+
+    # =====================================================
+    # DESCRIPTION
+    # =====================================================
+
+    p.setFont("Helvetica", 18)
+
+    p.drawCentredString(
+        width / 2,
+        height - 235,
         "For Successfully Participating In"
     )
 
-    # ================================
-    # Event Name
-    # ================================
+    # =====================================================
+    # EVENT NAME
+    # =====================================================
 
-    p.setFillColor(navy)
+    p.setFillColor(border_color)
 
-    p.setFont(
-        "Helvetica-Bold",
-        26
-    )
+    p.setFont("Helvetica-Bold", 25)
 
     p.drawCentredString(
         width / 2,
-        height - 290,
+        height - 275,
         event.title
     )
 
     p.setFillColorRGB(0, 0, 0)
 
-    # ================================
-    # Event Date
-    # ================================
+    # =====================================================
+    # EVENT DATE
+    # =====================================================
 
-    p.setFont(
-        "Helvetica",
-        17
-    )
+    p.setFont("Helvetica", 16)
 
     p.drawCentredString(
         width / 2,
-        height - 325,
+        height - 305,
         f"Event Date : {event.date}"
     )
 
-    # ================================
-    # Certificate ID
-    # ================================
+    # =====================================================
+    # CERTIFICATE ID
+    # =====================================================
 
     certificate_id = f"CERT-{event.id}-{request.user.id}"
 
     p.drawCentredString(
         width / 2,
-        height - 355,
+        height - 330,
         f"Certificate ID : {certificate_id}"
     )
 
-    # ================================
-    # Gold Seal
-    # ================================
+    # =====================================================
+    # GOLD SEAL
+    # =====================================================
 
     if os.path.exists(seal):
-
         p.drawImage(
             ImageReader(seal),
-            width / 2 - 35,
-            95,
-            width=70,
-            height=70,
+            width / 2 - 30,
+            85,
+            width=60,
+            height=60,
+            preserveAspectRatio=True,
             mask="auto"
         )
 
-    # ================================
-    # Principal Signature
-    # ================================
+    # =====================================================
+    # PRINCIPAL SIGNATURE
+    # =====================================================
 
     if os.path.exists(principal):
-
         p.drawImage(
             ImageReader(principal),
-            110,
-            70,
-            width=110,
-            height=45,
+            120,
+            80,
+            width=100,
+            height=40,
+            preserveAspectRatio=True,
             mask="auto"
         )
 
-    # Principal Signature Line
-
     p.line(
-        90,
-        65,
-        240,
-        65
+        95,
+        70,
+        245,
+        70
     )
 
-    p.setFont(
-        "Helvetica-Bold",
-        14
-    )
+    p.setFont("Helvetica-Bold", 13)
 
     p.drawCentredString(
-        165,
-        48,
+        170,
+        52,
         "Principal"
     )
 
-    # ================================
-    # Coordinator Signature
-    # ================================
+    # =====================================================
+    # COORDINATOR SIGNATURE
+    # =====================================================
 
     if os.path.exists(coordinator):
-
         p.drawImage(
             ImageReader(coordinator),
             width - 220,
-            70,
-            width=110,
-            height=45,
+            80,
+            width=100,
+            height=40,
+            preserveAspectRatio=True,
             mask="auto"
         )
 
-    # Coordinator Signature Line
-
     p.line(
-        width - 240,
-        65,
-        width - 90,
-        65
+        width - 245,
+        70,
+        width - 95,
+        70
     )
 
     p.drawCentredString(
-        width - 165,
-        48,
+        width - 170,
+        52,
         "Event Coordinator"
     )
 
-    # ================================
-    # Footer
-    # ================================
+    # =====================================================
+    # FOOTER
+    # =====================================================
 
-    p.setFont(
-        "Helvetica-Bold",
-        18
-    )
+    p.setFont("Helvetica-Bold", 16)
 
     p.drawCentredString(
         width / 2,
-        35,
+        30,
         "Campus Event Management System"
     )
 
-    # ================================
-    # Save PDF
-    # ================================
+    # =====================================================
+    # FINISH
+    # =====================================================
 
+    p.showPage()
     p.save()
 
     return response
